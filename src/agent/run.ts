@@ -2,14 +2,16 @@ import "dotenv/config";
 import { generateText, type ModelMessage } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { Laminar, getTracer } from "@lmnr-ai/lmnr";
-import { SYSTEM_PROMPT  } from "./system/prompt";
-import type { AgentCallbacks } from "../types";
-import { tools } from "./tools/index";
-import { executeTool } from "./executeTools";
+import { SYSTEM_PROMPT  } from "./system/prompt.ts";
+import type { AgentCallbacks } from "../types.ts";
+import { tools } from "./tools/index.ts";
+import { executeTool } from "./executeTools.ts";
 
 const MODEL_NAME = 'gpt-5-mini';
 
-Laminar.initialize();
+Laminar.initialize({
+    projectApiKey: process.env.LMNR_PROJECT_API_KEY
+});
 
 export const runAgent = async (
     userMessage: string,
@@ -27,8 +29,6 @@ export const runAgent = async (
         },
     });
     
-    console.log(text, toolCalls);
-
     for (const tc of toolCalls) {
         console.log(await executeTool(tc.toolName, tc.input));
     }
@@ -36,4 +36,4 @@ export const runAgent = async (
 
 
 await runAgent('What is the current time right now ? ');
-await Laminar.flush();
+await Laminar.flush(); 
