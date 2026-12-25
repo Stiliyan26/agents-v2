@@ -17,6 +17,7 @@ import type {
 export function toolSelectionScore(
   output: SingleTurnResult,
   target: EvalTarget,
+  
 ): number {
   if (!target.expectedTools?.length) {
     return output.selectedAny ? 0.5 : 1;

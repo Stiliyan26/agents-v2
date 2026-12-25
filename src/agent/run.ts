@@ -29,11 +29,12 @@ export const runAgent = async (
         },
     });
     
+    // console.log(toolCalls);
+
     for (const tc of toolCalls) {
         console.log(await executeTool(tc.toolName, tc.input));
     }
 }
 
-
-await runAgent('What is the current time right now ? ');
+await runAgent('What is the current time right now ?');
 await Laminar.flush(); 
