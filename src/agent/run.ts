@@ -7,8 +7,6 @@ import type { AgentCallbacks, ToolCallInfo } from "../types.ts";
 import { tools } from "./tools/index.ts";
 import { executeTool } from "./executeTools.ts";
 import { filterCompatibleMessages } from "./system/filterMessages.ts";
-import { cat } from "shelljs";
-
 const MODEL_NAME = 'gpt-5-mini';
 
 Laminar.initialize({
@@ -19,7 +17,7 @@ export const runAgent = async (
     userMessage: string,
     conversationHistory: ModelMessage[],
     callbacks: AgentCallbacks
-): Promise<void> => {
+): Promise<ModelMessage[]> => {
     const workingHistory = filterCompatibleMessages(conversationHistory);
 
     const messages: ModelMessage[] = [
@@ -41,6 +39,7 @@ export const runAgent = async (
             model: openai(MODEL_NAME),
             messages,
             tools,
+            providerOptions: { openai: { store: false } },
             experimental_telemetry: {
                 isEnabled: true,
                 tracer: getTracer(),
@@ -97,11 +96,15 @@ export const runAgent = async (
         const responseMessages = await result.response;
         messages.push(...responseMessages.messages);
     }
+
+    callbacks.onComplete(fullResponse);
+
+    return messages;
 }
 
 
-await runAgent('What is the current time right now ?');
-await Laminar.flush(); 
+// await runAgent('What is the current time right now ?');
+// await Laminar.flush(); 
 
 // export const runAgent = async (
 //     userMessage: string,
